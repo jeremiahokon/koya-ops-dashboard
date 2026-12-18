@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { AlertTriangle, BriefcaseBusiness, ChevronDown, CircleCheck, CircleX, ClipboardCheck, Database, Handshake, LoaderCircle, LogOut, Sparkles, UsersRound } from "lucide-react";
+import { AlertTriangle, ArrowDown, ArrowUp, BriefcaseBusiness, ChevronDown, CircleCheck, CircleX, ClipboardCheck, Database, Handshake, LoaderCircle, LogOut, Sparkles, UsersRound } from "lucide-react";
 import { getReport, readSelection, type Report, type DqRecord } from "@/lib/report";
 import { PeriodPicker } from "./period-picker";
 import { signOut } from "./login/actions";
@@ -112,7 +112,7 @@ async function ReportView({ searchParams }: { searchParams: SP }) {
                 <Hero label="Revenue won" value={m.sales_revenue_won} prev={m.sales_prev_revenue_won} kind="money" />
                 <Hero label="Win rate" value={m.sales_win_rate} prev={m.sales_prev_win_rate} kind="rate" />
                 <Hero label="On-time delivery" value={m.delivery_on_time_rate} prev={m.delivery_prev_on_time_rate} kind="rate" />
-                <Hero label="Active headcount" value={m.people_active_headcount} prev={m.people_headcount_at_start} kind="count" prevLabel="since period start" />
+                <Hero label="Active headcount" value={m.people_active_headcount} prev={m.people_headcount_at_start} kind="count" prevLabel="at period start" />
               </dl>
               <TopRisk risks={ins?.risks ?? []} />
             </div>
@@ -125,23 +125,45 @@ async function ReportView({ searchParams }: { searchParams: SP }) {
       {has && report && (
         <div className={`${band} on-light py-12`}>
           <div className={`${wrap} space-y-12`}>
+            <ReadingKey />
             <Department
               icon={<Handshake className="size-5" strokeWidth={1.75} />}
               title="Sales"
               note={ins?.department_insights?.sales}
               kpis={
                 <>
-                  <Kpi label="Total leads" value={m.sales_total_leads} prev={m.sales_prev_total_leads} kind="count" />
-                  <Kpi label="Closed won" value={m.sales_closed_won} prev={m.sales_prev_closed_won} kind="count" hint={`${fmt(m.sales_closed_lost, "count")} lost`} />
-                  <Kpi label="Pipeline value" value={m.sales_pipeline_value} kind="money" hint={`${fmt(m.sales_open_deals, "count")} open deals`} />
-                  <Kpi label="Cost per lead" value={m.sales_cost_per_lead} kind="money" hint={`${fmt(m.sales_marketing_spend, "money")} spend · ${m.sales_revenue_per_marketing_dollar ?? "–"}× return`} />
+                  <Kpi label="New leads" value={m.sales_total_leads} prev={m.sales_prev_total_leads} kind="count" unit="leads" note="Leads that came in during this period, from every source." />
+                  <Kpi
+                    label="Deals won"
+                    value={m.sales_closed_won}
+                    prev={m.sales_prev_closed_won}
+                    kind="count"
+                    unit="deals"
+                    note={`${fmt(m.sales_closed_won, "count")} won and ${fmt(m.sales_closed_lost, "count")} lost, so ${fmt(m.sales_win_rate, "rate")} of closed deals were won.`}
+                  />
+                  <Kpi
+                    label="Open pipeline"
+                    value={m.sales_pipeline_value}
+                    kind="money"
+                    note={`Total value of the ${fmt(m.sales_open_deals, "count")} deals still being worked on. Not yet won or lost.`}
+                    noCompare="Today's open deals, so there is no earlier figure"
+                  />
+                  <Kpi
+                    label="Marketing cost per lead"
+                    value={m.sales_cost_per_lead}
+                    prev={ratio(m.sales_prev_marketing_spend, m.sales_prev_total_leads)}
+                    kind="money"
+                    goodWhenDown
+                    note={`${fmt(m.sales_marketing_spend, "money")} spent ÷ ${fmt(m.sales_total_leads, "count")} leads. Each $1 spent brought back ${m.sales_revenue_per_marketing_dollar != null ? fmt(m.sales_revenue_per_marketing_dollar, "money") : "–"} in won revenue.`}
+                  />
                 </>
               }
               chart={
                 <Bars
                   title="Revenue won by lead source"
+                  caption="Value of deals won this period, by where the lead came from. Darkest bar = the biggest source."
                   kind="money"
-                  rows={(m.sales_revenue_by_source ?? []).map((r) => ({ label: r.lead_source, value: r.revenue_won ?? 0, note: `${r.deals_won ?? 0} won` }))}
+                  rows={(m.sales_revenue_by_source ?? []).map((r) => ({ label: r.lead_source, value: r.revenue_won ?? 0, note: `${r.deals_won ?? 0} ${r.deals_won === 1 ? "deal" : "deals"} won` }))}
                 />
               }
             />
@@ -152,21 +174,51 @@ async function ReportView({ searchParams }: { searchParams: SP }) {
               note={ins?.department_insights?.delivery}
               kpis={
                 <>
-                  <Kpi label="Active projects" value={m.delivery_active_projects} kind="count" hint={`${fmt(m.delivery_blocked_projects, "count")} blocked now`} />
-                  <Kpi label="Completed" value={m.delivery_completed_projects} prev={m.delivery_prev_completed_projects} kind="count" />
-                  <Kpi label="Average delay" value={m.delivery_avg_delay_days} prev={m.delivery_prev_avg_delay_days} kind="days" goodWhenDown hint="late projects" />
-                  <Kpi label="Over budget" value={m.delivery_over_budget_projects} prev={m.delivery_prev_over_budget_projects} kind="count" goodWhenDown hint={`${fmt(m.delivery_budget_variance, "money", true)} variance`} />
+                  <Kpi
+                    label="Projects in progress"
+                    value={m.delivery_active_projects}
+                    kind="count"
+                    unit="projects"
+                    note={`Running right now. ${fmt(m.delivery_blocked_projects, "count")} of these ${fmt(m.delivery_active_projects, "count")} are blocked (${pct(m.delivery_blocked_projects, m.delivery_active_projects)}).`}
+                    noCompare="Today's status, so there is no earlier figure"
+                  />
+                  <Kpi
+                    label="Projects completed"
+                    value={m.delivery_completed_projects}
+                    prev={m.delivery_prev_completed_projects}
+                    kind="count"
+                    unit="projects"
+                    note={`Finished this period. ${fmt(m.delivery_on_time_projects, "count")} on time, ${fmt(m.delivery_late_projects, "count")} late${noDue(m) ? `, ${noDue(m)} with no due date` : ""}.`}
+                  />
+                  <Kpi
+                    label="Average delay on late projects"
+                    value={m.delivery_avg_delay_days}
+                    prev={m.delivery_prev_avg_delay_days}
+                    kind="days"
+                    goodWhenDown
+                    note={`How many days past the due date the ${fmt(m.delivery_late_projects, "count")} late projects finished, on average. On-time projects are not included.`}
+                  />
+                  <Kpi
+                    label="Completed over budget"
+                    value={m.delivery_over_budget_projects}
+                    prev={m.delivery_prev_over_budget_projects}
+                    kind="count"
+                    unit="projects"
+                    goodWhenDown
+                    note={`${fmt(m.delivery_over_budget_projects, "count")} of the ${fmt(m.delivery_completed_with_cost, "count")} completed projects with cost data cost more than planned (${pct(m.delivery_over_budget_projects, m.delivery_completed_with_cost)}). Net against budget: ${fmt(m.delivery_budget_variance, "money", true)}.`}
+                  />
                 </>
               }
               chart={
                 <Bars
-                  title="Delay days by team"
+                  title="Days late, by team"
+                  caption="Total days past due date across each team's projects completed this period. Longest bar = the team losing the most time."
                   kind="count"
                   tone="bad"
                   unit="days"
                   rows={[...(m.delivery_load_by_team ?? [])]
                     .sort((a, b) => (b.total_delay_days ?? 0) - (a.total_delay_days ?? 0))
-                    .map((r) => ({ label: `${r.team} · ${r.owner}`, value: r.total_delay_days ?? 0, note: `${r.late ?? 0} late · ${r.over_budget ?? 0} over` }))}
+                    .map((r) => ({ label: `${r.team} · ${r.owner}`, value: r.total_delay_days ?? 0, note: `${r.late ?? 0} of ${r.completed ?? 0} finished late · ${r.over_budget ?? 0} over budget` }))}
                 />
               }
             />
@@ -177,17 +229,40 @@ async function ReportView({ searchParams }: { searchParams: SP }) {
               note={ins?.department_insights?.people}
               kpis={
                 <>
-                  <Kpi label="New hires" value={m.people_new_hires} prev={m.people_prev_new_hires} kind="count" hint={`${fmt(m.people_applications, "count")} applications`} />
-                  <Kpi label="Exits" value={m.people_exits} prev={m.people_prev_exits} kind="count" goodWhenDown />
-                  <Kpi label="Attrition rate" value={m.people_attrition_rate} prev={m.people_prev_attrition_rate} kind="rate" goodWhenDown />
-                  <Kpi label="Time to hire" value={m.people_time_to_hire_days} prev={m.people_prev_time_to_hire_days} kind="days" goodWhenDown hint={`offer in ${fmt(m.people_offer_acceptance_days, "days")}`} />
+                  <Kpi
+                    label="New hires"
+                    value={m.people_new_hires}
+                    prev={m.people_prev_new_hires}
+                    kind="count"
+                    unit="people"
+                    note={`People who started work this period. ${fmt(m.people_applications, "count")} applications came in.`}
+                  />
+                  <Kpi label="People who left" value={m.people_exits} prev={m.people_prev_exits} kind="count" unit="people" goodWhenDown note="Employees whose exit date falls in this period." />
+                  <Kpi
+                    label="Attrition rate"
+                    value={m.people_attrition_rate}
+                    prev={m.people_prev_attrition_rate}
+                    kind="rate"
+                    goodWhenDown
+                    note={`People who left as a share of the ${fmt(m.people_headcount_at_start, "count")} employed at the start of the period.`}
+                  />
+                  <Kpi
+                    label="Time to hire"
+                    value={m.people_time_to_hire_days}
+                    prev={m.people_prev_time_to_hire_days}
+                    kind="days"
+                    goodWhenDown
+                    note={`Average days from application to first day at work. Offers were accepted ${fmt(m.people_offer_acceptance_days, "days")} after applying.`}
+                  />
                 </>
               }
               chart={
                 <Bars
                   title="Headcount by department"
+                  caption="People employed at the end of the period. Under each team: who joined and who left this period."
                   kind="count"
-                  rows={(m.people_by_department ?? []).map((r) => ({ label: r.department, value: r.active_headcount ?? 0, note: `+${r.new_hires ?? 0} / −${r.exits ?? 0}` }))}
+                  unit="people"
+                  rows={(m.people_by_department ?? []).map((r) => ({ label: r.department, value: r.active_headcount ?? 0, note: `${r.new_hires ?? 0} joined · ${r.exits ?? 0} left` }))}
                 />
               }
             />
@@ -207,14 +282,16 @@ async function ReportView({ searchParams }: { searchParams: SP }) {
   );
 }
 
-function Hero({ label, value, prev, kind, prevLabel }: { label: string; value: unknown; prev: unknown; kind: Kind; prevLabel?: string }) {
+function Hero({ label, value, prev, kind, prevLabel, goodWhenDown }: { label: string; value: unknown; prev: unknown; kind: Kind; prevLabel?: string; goodWhenDown?: boolean }) {
   return (
     <div className="bg-forest-950/55 px-5 py-5">
       <dt className="text-[13px] text-white/60">{label}</dt>
       <dd className="num mt-2 text-[clamp(1.6rem,2.6vw,2.1rem)] font-semibold leading-none tracking-tight text-white">{fmt(value, kind)}</dd>
       <dd className="mt-3 flex flex-wrap items-center gap-2 text-xs text-white/50">
-        <Delta cur={value} prev={prev} kind={kind} tone="dark" />
-        <span>{prevLabel ?? "vs previous"}</span>
+        <Delta cur={value} prev={prev} kind={kind} tone="dark" goodWhenDown={goodWhenDown} />
+        <span>
+          vs {fmt(prev, kind)} {prevLabel ?? "last period"}
+        </span>
       </dd>
     </div>
   );
@@ -288,7 +365,7 @@ function Department({ icon, title, note, kpis, chart }: { icon: React.ReactNode;
         {note && <p className="mt-4 text-[15px] leading-relaxed text-ink/80">{note}</p>}
       </div>
       <div className="space-y-4">
-        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">{kpis}</div>
+        <div className="grid gap-3 sm:grid-cols-2">{kpis}</div>
         {chart}
       </div>
     </section>
@@ -429,6 +506,40 @@ function DataQuality({ periodWarnings, aiWarnings, records, notes }: { periodWar
       )}
     </section>
   );
+}
+
+// One line that teaches the comparison pills once, so no card has to be decoded.
+function ReadingKey() {
+  return (
+    <div className="flex flex-col gap-3 rounded-sm border border-line bg-white px-4 py-3.5 text-[13px] text-ink/80 lg:flex-row lg:items-center lg:gap-6">
+      <p className="font-medium text-ink">How to read the cards</p>
+      <p className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+        Every card compares this period with the one just before it. The arrow shows which way the number moved. The colour says
+        whether that is good news:
+        <span className="inline-flex items-center gap-1 rounded-sm bg-good-surface px-2 py-0.5 text-xs font-semibold text-good-strong">
+          <ArrowUp className="size-3.5" strokeWidth={2.5} aria-hidden /> more deals won · better
+        </span>
+        <span className="inline-flex items-center gap-1 rounded-sm bg-good-surface px-2 py-0.5 text-xs font-semibold text-good-strong">
+          <ArrowDown className="size-3.5" strokeWidth={2.5} aria-hidden /> shorter delays · better
+        </span>
+        <span className="inline-flex items-center gap-1 rounded-sm bg-bad-surface px-2 py-0.5 text-xs font-semibold text-bad-strong">
+          <ArrowUp className="size-3.5" strokeWidth={2.5} aria-hidden /> more people left · worse
+        </span>
+      </p>
+    </div>
+  );
+}
+
+const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+function ratio(n: unknown, d: unknown) {
+  return isNum(n) && isNum(d) && d > 0 ? Math.round((n / d) * 100) / 100 : undefined;
+}
+function noDue(m: Metrics) {
+  const c = m.delivery_completed_projects, d = m.delivery_completed_with_due_date;
+  return isNum(c) && isNum(d) && c > d ? c - d : 0;
+}
+function pct(n: unknown, d: unknown) {
+  return isNum(n) && isNum(d) && d > 0 ? `${Math.round((n / d) * 100)}%` : "–";
 }
 
 // First sentence becomes the headline; the rest stays as the standfirst.
