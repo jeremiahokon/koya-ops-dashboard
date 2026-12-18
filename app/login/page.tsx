@@ -18,7 +18,7 @@ export default function LoginPage({ searchParams }: { searchParams: SP }) {
     <main className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
       <BrandPanel />
       <section className="on-light relative flex items-center justify-center px-5 py-12 sm:px-10">
-        <Suspense fallback={<div className="h-[420px] w-full max-w-[420px]" />}>
+        <Suspense fallback={<div className="h-105 w-full max-w-105" />}>
           <LoginForm demo={demo} nextPromise={searchParams.then((sp) => (Array.isArray(sp.next) ? sp.next[0] : sp.next) ?? "/")} />
         </Suspense>
       </section>
@@ -31,11 +31,11 @@ function BrandPanel() {
     <section className="grain on-dark relative flex flex-col justify-between overflow-hidden px-6 py-8 text-white sm:px-10 lg:min-h-dvh lg:py-12">
       <Wordmark />
 
-      <div className="my-10 max-w-[30rem] lg:my-0">
+      <div className="my-10 max-w-120 lg:my-0">
         <h1 className="text-[clamp(2rem,3.6vw,3rem)] font-semibold leading-[1.1] tracking-tight text-white">
           The whole company on one page, <span className="text-mint">explained.</span>
         </h1>
-        <p className="mt-5 max-w-[26rem] text-[17px] leading-relaxed text-white/70">
+        <p className="mt-5 max-w-104 text-[17px] leading-relaxed text-white/70">
           Sales, project delivery and people numbers, recalculated from the source systems and summarised by Claude for
           the leadership meeting.
         </p>
@@ -58,7 +58,7 @@ function ReportSketch() {
       {cols.map((c, i) => (
         <div
           key={c.name}
-          className="rounded-t-[4px] border border-b-0 border-white/10 bg-white/[0.04] p-4 backdrop-blur-[1px]"
+          className="rounded-t-sm border border-b-0 border-white/10 bg-white/4 p-4 backdrop-blur-[1px]"
           style={{ transform: `translateY(${i === 1 ? 0 : 18}px)` }}
         >
           <p className="text-xs font-medium text-white/55">{c.name}</p>
@@ -66,7 +66,7 @@ function ReportSketch() {
             {c.bars.map((h, j) => (
               <span
                 key={j}
-                className={`flex-1 rounded-t-[4px] ${j === c.bars.length - 1 ? "bg-mint" : "bg-white/15"}`}
+                className={`flex-1 rounded-t-sm ${j === c.bars.length - 1 ? "bg-mint" : "bg-white/15"}`}
                 style={{ height: `${h}%` }}
               />
             ))}

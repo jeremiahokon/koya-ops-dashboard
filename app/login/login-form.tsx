@@ -17,7 +17,7 @@ export function LoginForm({ demo, nextPromise }: { demo: Demo; nextPromise: Prom
 
   return (
     <>
-      <div className="rise w-full max-w-[420px]">
+      <div className="rise w-full max-w-105">
         <p className="text-sm font-medium text-forest-700">Leadership access</p>
         <h2 className="mt-1 text-[32px] font-semibold leading-tight tracking-tight text-ink">Sign in to the report</h2>
         <p className="mt-2 text-[15px] text-muted">Use the login your operations lead shared with you.</p>
@@ -30,9 +30,9 @@ export function LoginForm({ demo, nextPromise }: { demo: Demo; nextPromise: Prom
               Username
             </label>
             <div className="relative">
-              <UserRound className="pointer-events-none absolute left-4 top-1/2 size-[18px] -translate-y-1/2 text-muted" strokeWidth={1.75} />
+              <UserRound className="pointer-events-none absolute left-4 top-1/2 size-4.5 -translate-y-1/2 text-muted" strokeWidth={1.75} />
               <input
-                               id="user"
+                id="user"
                 name="user"
                 autoComplete="username"
                 value={user}
@@ -49,9 +49,9 @@ export function LoginForm({ demo, nextPromise }: { demo: Demo; nextPromise: Prom
               Password
             </label>
             <div className="relative">
-              <KeyRound className="pointer-events-none absolute left-4 top-1/2 size-[18px] -translate-y-1/2 text-muted" strokeWidth={1.75} />
+              <KeyRound className="pointer-events-none absolute left-4 top-1/2 size-4.5 -translate-y-1/2 text-muted" strokeWidth={1.75} />
               <input
-                               id="password"
+                id="password"
                 name="password"
                 type={show ? "text" : "password"}
                 autoComplete="current-password"
@@ -64,16 +64,16 @@ export function LoginForm({ demo, nextPromise }: { demo: Demo; nextPromise: Prom
               <button
                 type="button"
                 onClick={() => setShow((s) => !s)}
-                className="absolute right-1.5 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-[4px] text-muted hover:bg-paper hover:text-ink"
+                className="absolute right-1.5 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-sm text-muted hover:bg-paper hover:text-ink"
                 aria-label={show ? "Hide password" : "Show password"}
               >
-                {show ? <EyeOff className="size-[18px]" strokeWidth={1.75} /> : <Eye className="size-[18px]" strokeWidth={1.75} />}
+                {show ? <EyeOff className="size-4.5" strokeWidth={1.75} /> : <Eye className="size-4.5" strokeWidth={1.75} />}
               </button>
             </div>
           </div>
 
           {state.error && (
-            <p role="alert" className="rounded-[4px] bg-bad-surface px-3.5 py-2.5 text-sm text-bad-strong">
+            <p role="alert" className="rounded-sm bg-bad-surface px-3.5 py-2.5 text-sm text-bad-strong">
               {state.error}
             </p>
           )}
@@ -81,15 +81,15 @@ export function LoginForm({ demo, nextPromise }: { demo: Demo; nextPromise: Prom
           <button
             type="submit"
             disabled={pending}
-            className="group flex h-12 w-full items-center justify-center gap-2 rounded-[4px] bg-forest-900 text-base font-semibold text-white transition-colors hover:bg-forest-800 disabled:opacity-70"
+            className="group flex h-12 w-full items-center justify-center gap-2 rounded-sm bg-forest-900 text-base font-semibold text-white transition-colors hover:bg-forest-800 disabled:opacity-70"
           >
             {pending ? (
               <>
-                <LoaderCircle className="size-[18px] animate-spin" /> Signing in…
+                <LoaderCircle className="size-4.5 animate-spin" /> Signing in…
               </>
             ) : (
               <>
-                Open the dashboard <ArrowRight className="size-[18px] transition-transform group-hover:translate-x-0.5" />
+                Open the dashboard <ArrowRight className="size-4.5 transition-transform group-hover:translate-x-0.5" />
               </>
             )}
           </button>
@@ -101,7 +101,7 @@ export function LoginForm({ demo, nextPromise }: { demo: Demo; nextPromise: Prom
       {demo && (
         <aside
           aria-label="Test login details"
-          className="rise fixed bottom-4 right-4 z-10 w-[calc(100%-2rem)] max-w-[300px] overflow-hidden rounded-[4px] border border-line bg-white shadow-[0_12px_40px_-12px_rgb(2_53_38/0.35)] sm:bottom-6 sm:right-6"
+          className="rise fixed bottom-4 right-4 z-10 w-[calc(100%-2rem)] max-w-75 overflow-hidden rounded-sm border border-line bg-white shadow-[0_12px_40px_-12px_rgb(2_53_38/0.35)] sm:bottom-6 sm:right-6"
           style={{ animationDelay: "0.25s" }}
         >
           <div className="flex items-center gap-2 bg-warn-surface px-4 py-2.5 text-[13px] font-semibold text-warn-strong">
@@ -130,15 +130,15 @@ function DemoRow({ label, value, shown }: { label: string; value: string; shown:
     }
   }
   return (
-    <div className="flex min-h-11 items-center gap-3 rounded-[4px] border border-line bg-paper py-1 pl-3 pr-1">
-      <span className="w-[4.5rem] shrink-0 text-xs text-muted">{label}</span>
+    <div className="flex min-h-11 items-center gap-3 rounded-sm border border-line bg-paper py-1 pl-3 pr-1">
+      <span className="w-18 shrink-0 text-xs text-muted">{label}</span>
       <span className="num min-w-0 flex-1 truncate text-sm font-medium text-ink" aria-label={label === "Password" ? "Password hidden" : undefined}>
         {shown}
       </span>
       <button
         type="button"
         onClick={copy}
-        className={`grid size-9 shrink-0 place-items-center rounded-[4px] transition-colors ${copied ? "bg-good-surface text-good-strong" : "text-muted hover:bg-white hover:text-forest-900"}`}
+        className={`grid size-9 shrink-0 place-items-center rounded-sm transition-colors ${copied ? "bg-good-surface text-good-strong" : "text-muted hover:bg-white hover:text-forest-900"}`}
         aria-label={copied ? `${label} copied` : `Copy ${label.toLowerCase()}`}
         title={copied ? "Copied" : `Copy ${label.toLowerCase()}`}
       >

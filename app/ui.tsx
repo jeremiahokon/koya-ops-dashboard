@@ -28,7 +28,7 @@ export function Delta({ cur, prev, kind, goodWhenDown = false, tone = "light" }:
 
   if (Math.abs(diff) < 1e-9) {
     return (
-      <span className={`inline-flex items-center gap-1 rounded-[4px] px-2 py-0.5 text-xs font-medium ${tone === "dark" ? "bg-white/10 text-white/70" : "bg-paper text-muted"}`}>
+      <span className={`inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-xs font-medium ${tone === "dark" ? "bg-white/10 text-white/70" : "bg-paper text-muted"}`}>
         <Minus className="size-3" strokeWidth={2.5} /> no change
       </span>
     );
@@ -41,7 +41,7 @@ export function Delta({ cur, prev, kind, goodWhenDown = false, tone = "light" }:
       ? good ? "bg-mint/15 text-mint" : "bg-[#ff9b85]/15 text-[#ffb3a3]"
       : good ? "bg-good-surface text-good-strong" : "bg-bad-surface text-bad-strong";
   return (
-    <span className={`num inline-flex items-center gap-0.5 rounded-[4px] px-2 py-0.5 text-xs font-semibold ${cls}`} title={`Previous period: ${fmt(prev, kind)}`}>
+    <span className={`num inline-flex items-center gap-0.5 rounded-sm px-2 py-0.5 text-xs font-semibold ${cls}`} title={`Previous period: ${fmt(prev, kind)}`}>
       <Icon className="size-3.5" strokeWidth={2.5} />
       {text}
       <span className="sr-only">{up ? "up" : "down"} vs previous period, {good ? "better" : "worse"}</span>
@@ -51,7 +51,7 @@ export function Delta({ cur, prev, kind, goodWhenDown = false, tone = "light" }:
 
 export function Kpi(p: { label: string; value: unknown; kind: Kind; prev?: unknown; goodWhenDown?: boolean; hint?: string; signed?: boolean }) {
   return (
-    <div className="flex min-h-[112px] flex-col justify-between rounded-[4px] border border-line bg-white px-4 py-3.5">
+    <div className="flex min-h-28 flex-col justify-between rounded-sm border border-line bg-white px-4 py-3.5">
       <p className="text-[13px] text-muted">{p.label}</p>
       <p className="num mt-1 text-[26px] font-semibold leading-none tracking-tight text-ink">{fmt(p.value, p.kind, p.signed)}</p>
       <div className="mt-2.5 flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
@@ -74,7 +74,7 @@ export function Bars({ title, rows, kind, emphasis = "max", tone = "forest", uni
   const max = Math.max(0, ...rows.map((r) => r.value));
   const top = emphasis === "max" && max > 0 ? rows.findIndex((r) => r.value === max) : -1;
   return (
-    <figure className="rounded-[4px] border border-line bg-white p-4">
+    <figure className="rounded-sm border border-line bg-white p-4">
       <figcaption className="mb-3 text-[13px] font-medium text-ink">{title}</figcaption>
       {rows.length === 0 ? (
         <p className="text-sm text-muted">No records in this period.</p>
@@ -87,8 +87,8 @@ export function Bars({ title, rows, kind, emphasis = "max", tone = "forest", uni
             return (
               <li key={r.label} className="grid grid-cols-[minmax(0,8.5rem)_minmax(0,1fr)_auto] items-center gap-3 text-[13px]">
                 <span className={`truncate ${hot ? "font-semibold text-ink" : "text-muted"}`} title={r.label}>{r.label}</span>
-                <span className="h-2.5 rounded-[4px] bg-paper" title={`${r.label}: ${fmt(r.value, kind)}${unit ? ` ${unit}` : ""}${r.note ? ` · ${r.note}` : ""}`}>
-                  <span className={`bar-fill block h-full rounded-[4px] ${fill}`} style={{ width: `${w}%`, animationDelay: `${i * 60}ms` }} />
+                <span className="h-2.5 rounded-sm bg-paper" title={`${r.label}: ${fmt(r.value, kind)}${unit ? ` ${unit}` : ""}${r.note ? ` · ${r.note}` : ""}`}>
+                  <span className={`bar-fill block h-full rounded-sm ${fill}`} style={{ width: `${w}%`, animationDelay: `${i * 60}ms` }} />
                 </span>
                 <span className={`num text-right ${hot ? "font-semibold text-ink" : "text-ink/80"}`}>
                   {fmt(r.value, kind)}
@@ -107,7 +107,7 @@ export function SeverityPill({ level }: { level: "high" | "medium" | "low" }) {
   const cls = level === "high" ? "bg-bad-surface text-bad-strong" : level === "medium" ? "bg-warn-surface text-warn-strong" : "bg-paper text-muted";
   const dot = level === "high" ? "bg-bad" : level === "medium" ? "bg-warn" : "bg-sage";
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-[4px] px-2 py-0.5 text-xs font-semibold ${cls}`}>
+    <span className={`inline-flex items-center gap-1.5 rounded-sm px-2 py-0.5 text-xs font-semibold ${cls}`}>
       <span className={`size-1.5 rounded-full ${dot}`} /> {level[0].toUpperCase() + level.slice(1)}
     </span>
   );

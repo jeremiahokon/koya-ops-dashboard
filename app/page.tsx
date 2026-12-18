@@ -32,7 +32,7 @@ function TopBar() {
     <div className={`${wrap} flex flex-wrap items-center justify-between gap-4 pb-6 pt-5`}>
       <Wordmark />
       <form action={signOut}>
-        <button className="inline-flex h-10 items-center gap-2 rounded-[4px] px-3 text-sm text-white/70 transition-colors hover:bg-white/10 hover:text-white">
+        <button className="inline-flex h-10 items-center gap-2 rounded-sm px-3 text-sm text-white/70 transition-colors hover:bg-white/10 hover:text-white">
           <LogOut className="size-4" strokeWidth={1.75} /> Sign out
         </button>
       </form>
@@ -77,7 +77,7 @@ async function ReportView({ searchParams }: { searchParams: SP }) {
         <div className={`${wrap} pb-10`}>
           <PeriodPicker period={sel.period} start={sel.start} end={sel.end} hasReport={has} />
           <RunStatus report={report} />
-          {loadError && <p className="mt-3 rounded-[4px] bg-bad-surface px-3.5 py-2.5 text-sm text-bad-strong">{loadError}</p>}
+          {loadError && <p className="mt-3 rounded-sm bg-bad-surface px-3.5 py-2.5 text-sm text-bad-strong">{loadError}</p>}
         </div>
 
         {has && report ? (
@@ -98,17 +98,17 @@ async function ReportView({ searchParams }: { searchParams: SP }) {
               {ins ? (
                 <p className="mt-5 inline-flex flex-wrap items-center gap-2 text-xs text-white/55">
                   <Sparkles className="size-3.5 text-mint" /> Written by {report.model ?? "Claude"} from the numbers below
-                  <span className="rounded-[4px] bg-white/10 px-2 py-0.5 text-white/75">confidence: {ins.confidence}</span>
+                  <span className="rounded-sm bg-white/10 px-2 py-0.5 text-white/75">confidence: {ins.confidence}</span>
                 </p>
               ) : (
-                <p className="mt-5 rounded-[4px] bg-warn-surface px-3.5 py-2.5 text-sm text-warn-strong">
+                <p className="mt-5 rounded-sm bg-warn-surface px-3.5 py-2.5 text-sm text-warn-strong">
                   AI insights aren&apos;t available for this run ({report.last_error ?? report.ai_status}). Every number below is complete.
                 </p>
               )}
             </div>
 
             <div className="space-y-4 self-start">
-              <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[4px] border border-white/10 bg-white/10">
+              <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-white/10 bg-white/10">
                 <Hero label="Revenue won" value={m.sales_revenue_won} prev={m.sales_prev_revenue_won} kind="money" />
                 <Hero label="Win rate" value={m.sales_win_rate} prev={m.sales_prev_win_rate} kind="rate" />
                 <Hero label="On-time delivery" value={m.delivery_on_time_rate} prev={m.delivery_prev_on_time_rate} kind="rate" />
@@ -226,7 +226,7 @@ function TopRisk({ risks }: { risks: Ins["risks"] }) {
   const top = [...risks].sort((a, b) => order[a.severity] - order[b.severity])[0];
   if (!top) return null;
   return (
-    <a href="#risks" className="group block rounded-[4px] border border-white/10 bg-white/[0.06] p-4 transition-colors hover:bg-white/[0.1]">
+    <a href="#risks" className="group block rounded-sm border border-white/10 bg-white/6 p-4 transition-colors hover:bg-white/10">
       <p className="flex items-center gap-2 text-xs text-white/60">
         <AlertTriangle className={`size-3.5 ${top.severity === "high" ? "text-[#ffb3a3]" : "text-[#ffd79a]"}`} />
         Top risk · {top.department} · {top.severity}
@@ -243,7 +243,7 @@ function TopRisk({ risks }: { risks: Ins["risks"] }) {
 function EmptyHero({ custom }: { custom: boolean }) {
   return (
     <div className={`${wrap} pb-16`}>
-      <div className="rounded-[4px] border border-dashed border-white/20 px-6 py-12 text-center">
+      <div className="rounded-sm border border-dashed border-white/20 px-6 py-12 text-center">
         <ClipboardCheck className="mx-auto size-8 text-mint" strokeWidth={1.5} />
         <p className="mt-4 text-2xl font-semibold tracking-tight text-white">{custom ? "Pick a date range to begin." : "No report for this period yet."}</p>
         <p className="mx-auto mt-2 max-w-md text-sm text-white/65">
@@ -282,7 +282,7 @@ function Department({ icon, title, note, kpis, chart }: { icon: React.ReactNode;
     <section className="grid gap-6 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
       <div>
         <div className="flex items-center gap-3">
-          <span className="grid size-10 place-items-center rounded-[4px] bg-forest-900 text-mint">{icon}</span>
+          <span className="grid size-10 place-items-center rounded-sm bg-forest-900 text-mint">{icon}</span>
           <h2 className="text-[22px] font-semibold tracking-tight">{title}</h2>
         </div>
         {note && <p className="mt-4 text-[15px] leading-relaxed text-ink/80">{note}</p>}
@@ -307,7 +307,7 @@ function RisksAndActions({ risks, actions }: { risks: Ins["risks"]; actions: Ins
         ) : (
           <ul className="mt-5 space-y-3">
             {risks.map((r, i) => (
-              <li key={i} className="rounded-[4px] border border-line bg-white p-4">
+              <li key={i} className="rounded-sm border border-line bg-white p-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <SeverityPill level={r.severity} />
                   <span className="text-xs text-muted">{r.department}</span>
@@ -326,12 +326,12 @@ function RisksAndActions({ risks, actions }: { risks: Ins["risks"]; actions: Ins
         ) : (
           <ol className="mt-5 space-y-3">
             {actions.map((a, i) => (
-              <li key={i} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-3 rounded-[4px] bg-forest-900 p-4 text-white">
-                <span className="num grid size-8 place-items-center rounded-[4px] bg-mint text-sm font-semibold text-forest-900">{i + 1}</span>
+              <li key={i} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-3 rounded-sm bg-forest-900 p-4 text-white">
+                <span className="num grid size-8 place-items-center rounded-sm bg-mint text-sm font-semibold text-forest-900">{i + 1}</span>
                 <div>
                   <p className="font-semibold leading-snug">{a.action}</p>
                   <p className="mt-1.5 text-sm leading-relaxed text-white/70">
-                    <span className="mr-1.5 rounded-[4px] bg-white/10 px-2 py-0.5 text-xs text-mint">{a.owner}</span>
+                    <span className="mr-1.5 rounded-sm bg-white/10 px-2 py-0.5 text-xs text-mint">{a.owner}</span>
                     {a.why}
                   </p>
                 </div>
@@ -349,12 +349,12 @@ function DataQuality({ periodWarnings, aiWarnings, records, notes }: { periodWar
   const other = records.filter((r) => !r.in_period);
   const extra = aiWarnings.filter((w) => !periodWarnings.includes(w));
   return (
-    <section className="rounded-[4px] border border-warn/30 bg-warn-surface/60 p-5 sm:p-6">
+    <section className="rounded-sm border border-warn/30 bg-warn-surface/60 p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex items-center gap-2.5 text-[20px] font-semibold tracking-tight">
           <Database className="size-5 text-warn-strong" strokeWidth={1.75} /> Data quality
         </h2>
-        <span className="num rounded-[4px] bg-white px-3 py-1 text-xs font-medium text-warn-strong">
+        <span className="num rounded-sm bg-white px-3 py-1 text-xs font-medium text-warn-strong">
           {inPeriod.length} flagged in this period · {other.length} outside it
         </span>
       </div>
@@ -377,8 +377,8 @@ function DataQuality({ periodWarnings, aiWarnings, records, notes }: { periodWar
         </ul>
       )}
       {records.length > 0 && (
-        <details className="group mt-5 rounded-[4px] border border-warn/20 bg-white">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-[4px] px-4 text-sm font-medium text-ink transition-colors hover:bg-paper [&::-webkit-details-marker]:hidden">
+        <details className="group mt-5 rounded-sm border border-warn/20 bg-white">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-sm px-4 text-sm font-medium text-ink transition-colors hover:bg-paper [&::-webkit-details-marker]:hidden">
             <span>Flagged source records ({records.length})</span>
             <span className="flex items-center gap-1.5 text-xs font-normal text-muted">
               <span className="group-open:hidden">Show</span>
@@ -387,7 +387,7 @@ function DataQuality({ periodWarnings, aiWarnings, records, notes }: { periodWar
             </span>
           </summary>
           <div className="overflow-x-auto px-4 pb-4">
-            <table className="w-full min-w-[560px] text-left text-[13px]">
+            <table className="w-full min-w-140 text-left text-[13px]">
               <thead>
                 <tr className="border-b border-line text-muted">
                   <th className="py-2 pr-4 font-medium">Source</th>
@@ -411,8 +411,8 @@ function DataQuality({ periodWarnings, aiWarnings, records, notes }: { periodWar
         </details>
       )}
       {notes.length > 0 && (
-        <details className="group mt-3 rounded-[4px] border border-warn/20 bg-white">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-[4px] px-4 text-sm font-medium text-ink transition-colors hover:bg-paper [&::-webkit-details-marker]:hidden">
+        <details className="group mt-3 rounded-sm border border-warn/20 bg-white">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-sm px-4 text-sm font-medium text-ink transition-colors hover:bg-paper [&::-webkit-details-marker]:hidden">
             <span>How the numbers are calculated</span>
             <span className="flex items-center gap-1.5 text-xs font-normal text-muted">
               <span className="group-open:hidden">Show</span>
