@@ -29,7 +29,7 @@ npm run dev                  # http://localhost:3000
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase secret key (server only) |
 
 ## Deploy
-Import this repo into Vercel and add the same seven variables under Project → Settings → Environment Variables.
+Import this repo into Vercel and add the same eight variables under Project → Settings → Environment Variables.
 
 ## Design
 Dark-green palette (from the Dokita admin: #023526 / #114e50 / sage), DriPA-style stat cards with tabular figures, Inter throughout for readability, and a 4px corner radius on every box and input. Tokens live in `app/globals.css`.
